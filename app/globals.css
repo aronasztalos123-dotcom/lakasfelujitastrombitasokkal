@@ -1,0 +1,239 @@
+/* tastemaker · macro: Gallery Grid (+F1 bands) · N2/H3/F1/F4/P4/C2/Ft1/S4
+   mood: cool-precise interior · palette: sampled from the client's own logomark
+   critique: ShowTell 5 · Phil 5 · Hier 5 · Spec 5 · Restr 4 · Var 5 */
+
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN CONCEPT — "Kiosztás" (the set-out)
+
+   Before a tiler lays anything, they do the kiosztás: snap a line, dry-lay the
+   first row, decide where the cut falls so the room reads square. It is the
+   invisible half-hour that separates a bathroom you notice from one you do
+   not, and it is the first thing an amateur skips. This company's own photos
+   are full of it — laser lines across a screed, a wall of red spacers, a level
+   held against fresh subway tile.
+
+   So the page is set out rather than decorated. Everything sits on a datum:
+   one hairline with a station tick at the left margin, marking where a section
+   starts, the way a snapped line marks where a course starts. That tick is the
+   only ornament on the site. The photographs and the type do the rest.
+
+   Three devices carry it:
+     · the tick — the section datum (components/ui/Eyebrow.tsx). One mark,
+       repeated with discipline, never elaborated;
+     · the contact sheet — real work photos in the FIRST screen, running off
+       the right edge, because the proof should not wait for the bottom of the
+       page;
+     · the weight jump — display type sits at 300 and only the words that carry
+       the promise snap to 800, inside the same line.
+
+   The frame is cool and exact — near-black navy, plaster white, one teal drawn
+   straight off their logomark. Every warm colour on the page comes from a
+   photograph: raw brick, oak worktops, an ochre gable. That tension is the
+   whole point. A cool, measured frame around warm, finished rooms.
+
+   ─────────────────────────────────────────────────────────────────────────
+   THE FIVE VARIABLES — this is the whole per-client job. Nothing else changes.
+
+     1. SZÍN     the --color-flare* / --color-steel* block below,
+                 sampled from the client's own logo
+     2. LOGÓ     components/Navbar.tsx (the placeholder mark) or /public/logo.svg
+     3. FOTÓK    drop into /public/munkak/, list them in data/galeria.ts
+     4. SZÖVEG   data/szovegek.ts — every heading, eyebrow and button label
+     5. ADAT     data/kontakt.ts · site.ts · szolgaltatasok.ts · kalkulator.ts
+
+   Keep every token NAME. Every component reads them.
+   No copy lives in a component — if you are editing JSX to change a word,
+   you are in the wrong file.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ═════ VÁLTOZÓ 1/5 — SZÍN ═══════════════════════════════════════════════
+     Sampled from the logomark: the rounded tile runs #4DB8C4 teal into #6EBC66
+     green, the house outline and wordmark are #094165 navy, the ground is a
+     warm cream. Teal became the action colour; the navy became both the ink
+     and the quiet secondary; the cream was cooled to a plaster white so the
+     page does not read as another warm-cream template. The logo's green and
+     the trumpet's yellow stay in the logo — a site with four colours in it has
+     no accent at all.
+
+     Every pairing below was computed, not eyeballed. Ratios are AA (4.5:1)
+     minimum for text. The one deliberate failure is marked. */
+
+  /* ── Structure (dark bands) ─────────────────────────────────────────── */
+  --color-ink: #0a1a20;
+  --color-ink-raised: #132a33;
+  --color-ink-line: rgba(255, 255, 255, 0.12);
+
+  /* ── Surfaces (light bands) ─────────────────────────────────────────── */
+  --color-paper: #ffffff;
+  --color-surface: #f1f4f2;
+  --color-line: #dce4e2;
+
+  /* ── Type colours ───────────────────────────────────────────────────────
+     text  17.25:1 on paper · 15.57:1 on surface
+     slate  6.69:1 on paper ·  6.04:1 on surface
+     mist   8.06:1 on ink    ·  6.77:1 on ink-raised                       */
+  --color-text: #0e1d22;
+  --color-slate: #4e5f63;
+  --color-mist: #9fb2b6;
+
+  /* ── Flare — the one action colour. Three depths, three jobs ────────────
+     flare        fill that carries INK labels      8.50:1 vs ink
+     flare-bright hover for those fills            11.00:1 vs ink
+     flare-deep   fill that carries WHITE labels    6.09:1 vs white
+                  AND flare as text on light        6.09:1 on paper / 5.50:1 on surface
+     NOTE: --color-flare is NOT text-safe on white (2.09:1) — worse here than in
+       the orange original, because a bright teal is lighter still. On light
+       surfaces use --color-flare-deep. This is the pairing most likely to be
+       got wrong. */
+  --color-flare: #3fc4d2;
+  --color-flare-bright: #69dce7;
+  --color-flare-deep: #0b6c7c;
+
+  /* ── Steel — quiet secondary, the logo's navy. Two depths ───────────────
+     steel      on ink    8.63:1   (eyebrows, icons on dark)
+     steel-ink  on paper  6.77:1   (links on light) · 6.12:1 on surface
+     NOTE: steel-ink on ink is 1.97:1 — never use it there.                 */
+  --color-steel: #83bdd4;
+  --color-steel-ink: #1b627f;
+
+  /* ── Type. next/font supplies the real family names (app/layout.tsx) ─────
+     Archivo carries the weight jump: 300 for the display voice, 800 for the
+     emphasised run inside the same line. Its 300 is wide and calm at 84px and
+     its 800 is genuinely dense, so the jump reads as a decision rather than a
+     bump. Public Sans sets the body; IBM Plex Mono carries every measured
+     thing — prices, counts, dimensions, the station numbers on the tick. */
+  --font-display: var(--font-display-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-loaded), ui-monospace, monospace;
+
+  /* Sharp. Rounded corners read consumer-app; square reads trade — and a
+     square corner is what a set-out is trying to achieve in the first place.
+     The pill is reserved for buttons, which is what makes a button look like a
+     button here. */
+  --radius-plate: 2px;
+  --radius-card: 2px;
+  --radius-input: 2px;
+  --radius-pill: 999px;
+}
+
+@layer base {
+  /* clip, not hidden — hidden breaks position:sticky */
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    /* long Hungarian compounds must break rather than overflow */
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-flare);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── The type signature ───────────────────────────────────────────────
+     Display runs light; only the emphasised words snap to 800 inside the
+     same line. Mark them with *asterisks* in the source string.
+     line-height 1.02 is above the 1.0 clipping floor — verified with
+     Hungarian descenders (tetőfelújítás, gy, űrlap).                     */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .display strong {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  /* Frosted plate over hero photography. */
+  .glass {
+    background: rgba(18, 16, 14, 0.66);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* Oversized outline wordmark used as a ground layer. The stroke colour is
+     literal: currentColor would resolve to the transparent fill and vanish. */
+  .hollow {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+  }
+
+  /* Site photos are phone snaps, not studio plates. This grades them onto one
+     film so a mixed set reads as one body of work. */
+  .graded {
+    filter: saturate(0.92) contrast(1.06) brightness(1.02);
+  }
+}
+
+@layer utilities {
+  .container-site {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .container-site { padding-inline: 40px; }
+  }
+
+  /* Section rhythm. Pivotal sections get their own moment; connective ones
+     are quieter. Never the same value everywhere. */
+  .section-y { padding-block: clamp(88px, 11vw, 152px); }
+  .section-y-lg { padding-block: clamp(112px, 15vw, 208px); }
+  .section-y-sm { padding-block: clamp(64px, 8vw, 104px); }
+
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Tabular figures for prices, counts and phone numbers. */
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Focus ring — deliberately UNLAYERED.
+
+   Tailwind's utility layer beats anything in @layer base, and `transition-colors`
+   on a link includes `outline-color` in v4 — so a ring declared in base rendered
+   in the inherited text colour and faded in. Unlayered CSS wins over every
+   layer, which is what this rule needs.
+
+   The ring must appear instantly: keyboard users need it on the frame they land.
+   ───────────────────────────────────────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--color-flare);
+  outline-offset: 3px;
+  transition-property: none;
+}

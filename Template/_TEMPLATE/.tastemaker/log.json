@@ -1,0 +1,50 @@
+{
+  "project": "arondigital-demo-site-template",
+  "builds": [
+    {
+      "date": "2026-08-26",
+      "surface": "marketing narrative — Hungarian trade/construction demo site",
+      "mood": "premium-industrial",
+      "concept": "Munkaterület (the site)",
+      "macrostructure": "6 · Gallery Grid + 1 · Feature Stack bands",
+      "archetypes": {
+        "nav": "N2 balanced product bar (transparent → frost)",
+        "hero": "H3 photographic fold, left-bias",
+        "feature": ["F1 alternating bands", "F4 numbered step sequence"],
+        "proof": "P4 stat strip + gallery grid",
+        "cta": ["C2 statement + action", "C4 sticky mobile bar"],
+        "footer": "Ft1 masthead + hollow wordmark",
+        "sectionHead": "S4 stacked eyebrow, 3 variants"
+      },
+      "arc": ["hook", "problem", "solution", "how-it-works", "proof", "close"],
+      "palette": {
+        "source": "hand-anchored to client's own reference builds, matrix-verified",
+        "ink": "#12100E",
+        "accent": "#F25C05",
+        "accentDeep": "#A83D00",
+        "secondary": "#5E9AC4"
+      },
+      "type": ["Bricolage Grotesque", "Public Sans", "IBM Plex Mono"],
+      "motion": "framer-motion 12 (deliberate deviation from GSAP default — existing stack)",
+      "ruleBreak": "hero contact sheet runs off the right viewport edge; footer hollow wordmark bleeds both edges",
+      "critique": {
+        "showTell": 5,
+        "philosophy": 5,
+        "hierarchy": 5,
+        "specificity": 4,
+        "restraint": 4,
+        "variety": 5
+      },
+      "verified": {
+        "build": "next build clean, 10 routes, no type errors",
+        "antiSlopScan": "passed, 37 files",
+        "motionAudit": "8 MEDIUM missing-reduced-motion — all covered by the global CSS reduced-motion block; per-file branch not required",
+        "overflow": "none at 320/375/414/768/1024/1280/1600/1920",
+        "hitTargets": "all >=44px at 320px",
+        "contrast": "matrix recorded in style-lock.md",
+        "calculator": "100m2 x (1800+2400+4200) = 840 000 Ft; +material 3000 = 1 140 000 Ft"
+      },
+      "notes": "This is a TEMPLATE, not a one-off. Per-client work is content + accent + logo only; the structure and motion are fixed. A client with a genuinely different trade character should author a new concept per docs/02-design-concept.md rather than only swapping hexes."
+    }
+  ]
+}

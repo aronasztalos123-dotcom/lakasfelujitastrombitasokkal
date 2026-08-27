@@ -1,0 +1,211 @@
+/* tastemaker · macro: Gallery Grid (+F1 bands) · N2/H3/F1/F4/P4/C2/Ft1/S4
+   mood: premium-industrial · palette: hand-anchored to client references, matrix-verified
+   critique: ShowTell 5 · Phil 5 · Hier 5 · Spec 4 · Restr 4 · Var 5 */
+
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   DESIGN CONCEPT — "Munkaterület" (the site)
+
+   A trade company is judged on one thing: what the finished work looks like.
+   So the page is built like a site hoarding — a dark structural frame with the
+   work pinned to it, and one hi-vis colour that appears only where you are
+   meant to act. Ink is the structure; the photographs are the argument; the
+   flare orange is the safety marking. Nothing else gets colour.
+
+   Two devices carry it:
+     · the contact sheet — real work photos in the FIRST screen, running off
+       the right edge, because the proof should not wait for the bottom of the
+       page;
+     · the weight jump — display type sits at 300 and only the words that carry
+       the promise snap to 800, inside the same line.
+
+   ─────────────────────────────────────────────────────────────────────────
+   THE FIVE VARIABLES — this is the whole per-client job. Nothing else changes.
+
+     1. SZÍN     the --color-flare* / --color-steel* block below,
+                 sampled from the client's own logo
+     2. LOGÓ     components/Navbar.tsx (the placeholder mark) or /public/logo.svg
+     3. FOTÓK    drop into /public/munkak/, list them in data/galeria.ts
+     4. SZÖVEG   data/szovegek.ts — every heading, eyebrow and button label
+     5. ADAT     data/kontakt.ts · site.ts · szolgaltatasok.ts · kalkulator.ts
+
+   Keep every token NAME. Every component reads them.
+   No copy lives in a component — if you are editing JSX to change a word,
+   you are in the wrong file.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ═════ VÁLTOZÓ 1/5 — SZÍN ═══════════════════════════════════════════════
+     The structure tokens (ink / paper / surface / line) stay as they are on
+     every build; they are the frame. Only the flare and steel families are
+     re-sampled per client. See the contrast contract on each block below. */
+
+  /* ── Structure (dark bands) ─────────────────────────────────────────── */
+  --color-ink: #12100e;
+  --color-ink-raised: #1c1917;
+  --color-ink-line: rgba(255, 255, 255, 0.12);
+
+  /* ── Surfaces (light bands) ─────────────────────────────────────────── */
+  --color-paper: #ffffff;
+  --color-surface: #f4f2ef;
+  --color-line: #e4dfd8;
+
+  /* ── Type colours ───────────────────────────────────────────────────────
+     text  17.85:1 on paper · 15.97:1 on surface
+     slate  7.83:1 on paper ·  7.01:1 on surface
+     mist   7.46:1 on ink                                                  */
+  --color-text: #1a1714;
+  --color-slate: #57514a;
+  --color-mist: #a9a19a;
+
+  /* ── Flare — the one action colour. Three depths, three jobs ────────────
+     flare        fill that carries INK labels      5.70:1 vs ink
+     flare-bright hover for those fills             7.30:1 vs ink
+     flare-deep   fill that carries WHITE labels    6.30:1 vs white
+                  AND flare as text on light        6.30:1 on paper / 5.64:1 on surface
+     NOTE: --color-flare is NOT text-safe on white (3.33:1). On light surfaces
+       use --color-flare-deep. This is the pairing most likely to be got wrong. */
+  --color-flare: #f25c05;
+  --color-flare-bright: #ff7a2b;
+  --color-flare-deep: #a83d00;
+
+  /* ── Steel — quiet secondary. Two depths because one cannot do both ─────
+     steel      on ink    6.23:1   (eyebrows, icons on dark)
+     steel-ink  on paper  5.63:1   (links on light)
+     NOTE: steel-ink on ink is 3.37:1 — never use it there.                    */
+  --color-steel: #5e9ac4;
+  --color-steel-ink: #3b6c8f;
+
+  /* ── Type. next/font supplies the real family names (app/layout.tsx) ─── */
+  --font-display: var(--font-display-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-loaded), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-loaded), ui-monospace, monospace;
+
+  /* Sharp. Rounded corners read consumer-app; square reads trade.
+     The pill is reserved for buttons — it is the one soft shape on the site,
+     which is what makes a button look like a button here. */
+  --radius-plate: 2px;
+  --radius-card: 2px;
+  --radius-input: 2px;
+  --radius-pill: 999px;
+}
+
+@layer base {
+  /* clip, not hidden — hidden breaks position:sticky */
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    overflow-x: clip;
+    background-color: var(--color-paper);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    /* long Hungarian compounds must break rather than overflow */
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-flare);
+    color: var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* ── The type signature ───────────────────────────────────────────────
+     Display runs light; only the emphasised words snap to 800 inside the
+     same line. Mark them with *asterisks* in the source string.
+     line-height 1.02 is above the 1.0 clipping floor — verified with
+     Hungarian descenders (tetőfelújítás, gy, űrlap).                     */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+  .display strong {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+  }
+
+  /* Frosted plate over hero photography. */
+  .glass {
+    background: rgba(18, 16, 14, 0.66);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* Oversized outline wordmark used as a ground layer. The stroke colour is
+     literal: currentColor would resolve to the transparent fill and vanish. */
+  .hollow {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+  }
+
+  /* Site photos are phone snaps, not studio plates. This grades them onto one
+     film so a mixed set reads as one body of work. */
+  .graded {
+    filter: saturate(0.92) contrast(1.06) brightness(1.02);
+  }
+}
+
+@layer utilities {
+  .container-site {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .container-site { padding-inline: 40px; }
+  }
+
+  /* Section rhythm. Pivotal sections get their own moment; connective ones
+     are quieter. Never the same value everywhere. */
+  .section-y { padding-block: clamp(88px, 11vw, 152px); }
+  .section-y-lg { padding-block: clamp(112px, 15vw, 208px); }
+  .section-y-sm { padding-block: clamp(64px, 8vw, 104px); }
+
+  .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Tabular figures for prices, counts and phone numbers. */
+  .tnum { font-variant-numeric: tabular-nums; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Focus ring — deliberately UNLAYERED.
+
+   Tailwind's utility layer beats anything in @layer base, and `transition-colors`
+   on a link includes `outline-color` in v4 — so a ring declared in base rendered
+   in the inherited text colour and faded in. Unlayered CSS wins over every
+   layer, which is what this rule needs.
+
+   The ring must appear instantly: keyboard users need it on the frame they land.
+   ───────────────────────────────────────────────────────────────────────── */
+*:focus-visible {
+  outline: 2px solid var(--color-flare);
+  outline-offset: 3px;
+  transition-property: none;
+}
